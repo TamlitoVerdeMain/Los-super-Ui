@@ -1,110 +1,41 @@
- <style>
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-      background: #0f172a;
-      color: #e5e7eb;
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1.5rem;
-    }
-
-    .card {
-      background: #020617;
-      border-radius: 16px;
-      padding: 1.75rem 1.5rem;
-      max-width: 360px;
-      width: 100%;
-      text-align: center;
-      box-shadow: 0 14px 35px rgba(0,0,0,0.45);
-      border: 1px solid #1f2937;
-    }
-
-    h1 {
-      margin: 0 0 0.25rem;
-      font-size: 1.4rem;
-    }
-
-    p.subtitle {
-      margin: 0 0 1.25rem;
-      font-size: 0.9rem;
-      color: #9ca3af;
-    }
-
-    .count {
-      font-size: 3rem;
-      font-weight: 700;
-      margin: 0 0 0.25rem;
-    }
-
-    .status {
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-      color: #9ca3af;
-    }
-
-    .btn {
-      font: inherit;
-      border-radius: 999px;
-      padding: 0.5rem 1.4rem;
-      border: none;
-      cursor: pointer;
-      font-size: 0.95rem;
-      font-weight: 500;
-      background: #38bdf8;
-      color: #0f172a;
-      box-shadow: 0 8px 20px rgba(56,189,248,0.35);
-      transition: transform 0.05s ease, box-shadow 0.12s ease, background 0.15s ease;
-      margin-inline: 0.25rem;
-    }
-
-    .btn-secondary {
-      background: transparent;
-      color: #e5e7eb;
-      border: 1px solid #4b5563;
-      box-shadow: none;
-    }
-
-    .btn:hover {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.45);
-    }
-
-    .btn:active {
-      transform: translateY(0);
-      box-shadow: none;
-    }
-
-    .high {
-      color: #f97316;
-    }
-  </style>
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8">
-  <title>JS Práctica 2: Modo claro/oscuro</title>
+  <title>JS Práctica 2: Modo claro/oscuro - Mejorado</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
     * { box-sizing: border-box; }
 
     :root {
       --bg: #0f172a;
-      --fg: #e5e7eb;
-      --card: #020617;
+      --fg: #f1f5f9;
+      --card: #1e293b;
+      --card-border: #334155;
       --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --text-muted: #94a3b8;
+      --preview-bg: #0f172a;
+      --shadow: rgba(0, 0, 0, 0.5);
+      
+      /* Espaciado consistente */
+      --space-xs: 0.5rem;
+      --space-sm: 0.75rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2rem;
     }
 
     body.light {
-      --bg: #f3f4f6;
-      --fg: #111827;
+      --bg: #f8fafc;
+      --fg: #0f172a;
       --card: #ffffff;
-      --accent: #2563eb;
+      --card-border: #e2e8f0;
+      --accent: #0ea5e9;
+      --accent-hover: #0284c7;
+      --text-muted: #64748b;
+      --preview-bg: #f1f5f9;
+      --shadow: rgba(0, 0, 0, 0.1);
     }
 
     body {
@@ -116,221 +47,734 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 1.5rem;
-      transition: background 0.25s ease, color 0.25s ease;
+      padding: var(--space-lg);
+      transition: background 0.3s ease, color 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* MEJORA: Estrellas en modo oscuro */
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+    }
+
+    body:not(.light) .stars {
+      opacity: 1;
+    }
+
+    .star {
+      position: absolute;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.3; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.2); }
+    }
+
+    /* MEJORA: Sol en modo claro */
+    .sun {
+      position: fixed;
+      top: 60px;
+      right: 80px;
+      width: 120px;
+      height: 120px;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transform: scale(0.8) rotate(0deg);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      box-shadow: 0 0 60px rgba(251, 191, 36, 0.4);
+    }
+
+    body.light .sun {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+      animation: sunRotate 20s linear infinite;
+    }
+
+    @keyframes sunRotate {
+      from { transform: scale(1) rotate(0deg); }
+      to { transform: scale(1) rotate(360deg); }
+    }
+
+    /* Rayos del sol */
+    .sun::before,
+    .sun::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+    }
+
+    .sun::before {
+      width: 140px;
+      height: 140px;
+      background: radial-gradient(circle, rgba(251, 191, 36, 0.3) 0%, transparent 70%);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .sun::after {
+      width: 100px;
+      height: 100px;
+      background: linear-gradient(135deg, #fde68a 0%, #fbbf24 100%);
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.6; }
+      50% { transform: translate(-50%, -50%) scale(1.1); opacity: 0.8; }
+    }
+
+    .card {
+      position: relative;
+      z-index: 1;
     }
 
     .card {
       background: var(--card);
-      border-radius: 16px;
-      padding: 1.75rem 1.5rem;
+      border-radius: 20px;
+      padding: var(--space-xl);
       width: 100%;
       max-width: 420px;
-      box-shadow: 0 14px 35px rgba(0,0,0,0.45);
-      border: 1px solid rgba(148,163,184,0.3);
+      box-shadow: 0 20px 60px var(--shadow);
+      border: 1px solid var(--card-border);
+      transition: all 0.3s ease;
     }
 
+    /* MEJORA: Jerarquía visual más clara */
     h1 {
-      margin: 0 0 0.35rem;
-      font-size: 1.4rem;
+      margin: 0 0 var(--space-xs);
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
     }
 
     p.subtitle {
-      margin: 0 0 1rem;
-      font-size: 0.9rem;
-      opacity: 0.8;
+      margin: 0 0 var(--space-xl);
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
 
-    .preview {
-      margin-top: 1.2rem;
-      padding: 1rem;
-      border-radius: 12px;
-      border: 1px dashed rgba(148,163,184,0.6);
-      font-size: 0.9rem;
+    /* MEJORA: Toggle más prominente y con mejor feedback */
+    .toggle-section {
+      background: var(--preview-bg);
+      border-radius: 16px;
+      padding: var(--space-lg);
+      margin-bottom: var(--space-lg);
+      border: 1px solid var(--card-border);
+      transition: all 0.3s ease;
     }
 
     .toggle-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 1rem;
-      margin-top: 0.75rem;
+      gap: var(--space-md);
+    }
+
+    .mode-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
     }
 
     .mode-label {
-      font-size: 0.9rem;
-      opacity: 0.9;
+      font-size: 1.1rem;
+      font-weight: 600;
     }
 
+    .mode-description {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    /* MEJORA: Interruptor con estados visuales claros */
     .pill {
-      width: 64px;
-      height: 32px;
+      width: 68px;
+      height: 36px;
       border-radius: 999px;
-      background: rgba(148,163,184,0.4);
+      background: #475569;
       display: flex;
       align-items: center;
-      padding: 3px;
+      padding: 4px;
       cursor: pointer;
-      transition: background 0.2s ease;
+      transition: all 0.25s ease;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    /* MEJORA: Hover state */
+    .pill:hover {
+      transform: scale(1.05);
+      background: #5a6677;
+    }
+
+    /* MEJORA: Active state */
+    .pill:active {
+      transform: scale(0.98);
+    }
+
+    /* MEJORA: El pill cambia de color cuando está activo */
+    body.light .pill {
+      background: var(--accent);
+    }
+
+    body.light .pill:hover {
+      background: var(--accent-hover);
     }
 
     .thumb {
-      width: 26px;
-      height: 26px;
+      width: 28px;
+      height: 28px;
       border-radius: 999px;
-      background: var(--accent);
+      background: white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
       transform: translateX(0);
-      transition: transform 0.2s ease;
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     }
 
     body.light .thumb {
-      transform: translateX(30px);
+      transform: translateX(32px);
+    }
+
+    /* MEJORA: Iconos en el interruptor */
+    .pill::before,
+    .pill::after {
+      position: absolute;
+      font-size: 0.85rem;
+      top: 50%;
+      transform: translateY(-50%);
+      transition: opacity 0.2s ease;
+    }
+
+    .pill::before {
+      content: "🌙";
+      left: 8px;
+      opacity: 1;
+    }
+
+    .pill::after {
+      content: "☀️";
+      right: 8px;
+      opacity: 0.5;
+    }
+
+    body.light .pill::before {
+      opacity: 0.5;
+    }
+
+    body.light .pill::after {
+      opacity: 1;
+    }
+
+    /* MEJORA: Preview más destacado */
+    .preview {
+      margin-top: var(--space-lg);
+      padding: var(--space-lg);
+      border-radius: 12px;
+      background: var(--preview-bg);
+      border: 2px dashed var(--card-border);
+      font-size: 0.9rem;
+      line-height: 1.6;
+      transition: all 0.3s ease;
     }
 
     .hint {
-      margin-top: 0.7rem;
-      font-size: 0.8rem;
-      opacity: 0.8;
+      margin-top: var(--space-md);
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.5;
     }
 
+    code {
+      background: var(--preview-bg);
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      font-family: "Courier New", monospace;
+      font-size: 0.85em;
+      border: 1px solid var(--card-border);
+    }
+
+    /* MEJORA: Botón más sutil y con mejor estado hover */
     .btn {
-      margin-top: 1.1rem;
+      margin-top: var(--space-lg);
+      width: 100%;
       font: inherit;
-      border-radius: 999px;
-      padding: 0.45rem 1rem;
-      border: 1px solid rgba(148,163,184,0.6);
+      border-radius: 12px;
+      padding: var(--space-sm) var(--space-md);
+      border: 1px solid var(--card-border);
       background: transparent;
-      color: var(--fg);
+      color: var(--text-muted);
       cursor: pointer;
-      font-size: 0.85rem;
+      font-size: 0.9rem;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      background: var(--preview-bg);
+      color: var(--fg);
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* MEJORA: Controles en fila */
+    .controls {
+      display: flex;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+
+    .controls .btn {
+      margin-top: 0;
+      flex: 1;
+    }
+
+    .sound-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .sound-indicator {
+      font-size: 1.1rem;
+    }
+
+    /* MEJORA: Badge de estado */
+    .status-badge {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 999px;
+      background: var(--accent);
+      color: white;
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-left: var(--space-sm);
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    /* MEJORA: Responsive mejorado */
+    @media (max-width: 480px) {
+      body {
+        padding: var(--space-md);
+      }
+      
+      .card {
+        padding: var(--space-lg);
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+
+    /* MEJORA: Animación de entrada */
+    .card {
+      animation: slideUp 0.4s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
   </style>
 </head>
 <body>
-  <!-- Contenedor principal con estilo de tarjeta -->
+  <!-- Fondo de estrellas para modo oscuro -->
+  <div class="stars" id="stars"></div>
+  
+  <!-- Sol para modo claro -->
+  <div class="sun"></div>
+
   <section class="card">
-
-    <!-- Título principal -->
     <h1>Modo claro / oscuro</h1>
-
-    <!-- Texto descriptivo -->
+    
     <p class="subtitle">
-      Usa el interruptor para cambiar el tema de la página. La preferencia se guarda.
+      Usa el interruptor para cambiar el tema de la página. Tu preferencia se guarda automáticamente.
     </p>
 
-    <!-- Fila donde está el texto del modo y el interruptor -->
-    <div class="toggle-row">
+    <div class="toggle-section">
+      <div class="toggle-row">
+        <div class="mode-info">
+          <span class="mode-label" id="mode-label">Modo oscuro</span>
+          <span class="mode-description" id="mode-description">Ideal para ambientes con poca luz</span>
+        </div>
 
-      <!-- Texto que indica el modo actual (se cambia con JS) -->
-      <span class="mode-label" id="mode-label">Modo oscuro</span>
-
-      <!-- Interruptor clickeable -->
-      <!-- aria-label sirve para accesibilidad (lectores de pantalla) -->
-      <div class="pill" id="theme-toggle" aria-label="Cambiar tema">
-
-        <!-- Bolita que se mueve dentro del interruptor -->
-        <div class="thumb"></div>
+        <div class="pill" id="theme-toggle" role="switch" aria-label="Cambiar tema" tabindex="0">
+          <div class="thumb"></div>
+        </div>
       </div>
     </div>
 
-    <!-- Área de ejemplo para mostrar cómo cambia el tema -->
     <div class="preview" id="preview">
-      Este es un ejemplo de contenido que cambia de aspecto según el tema
-      seleccionado por el usuario.
+      🎨 Este es un ejemplo de contenido que cambia de aspecto según el tema
+      seleccionado. Observa cómo todos los colores y contrastes se adaptan
+      para una mejor experiencia visual.
     </div>
 
-    <!-- Texto de ayuda -->
     <p class="hint">
-      Tip: revisa el código para ver cómo se usan clases en el body y
-      <!-- <code> muestra texto con formato de código -->
-      <code>localStorage</code> para recordar el tema.
+      💡 <strong>Tip:</strong> El tema se guarda en <code>localStorage</code> 
+      y se carga automáticamente en tu próxima visita. También puedes usar
+      el teclado (Enter o Espacio) para activar el interruptor.
     </p>
 
-    <!-- Botón para borrar la preferencia guardada -->
-    <button class="btn" id="reset-pref">Olvidar preferencia</button>
+    <div class="controls">
+      <button class="btn sound-btn" id="sound-toggle">
+        <span class="sound-indicator" id="sound-icon">🔊</span>
+        <span id="sound-text">Sonido activado</span>
+      </button>
+      <button class="btn" id="reset-pref">🔄 Restablecer</button>
+    </div>
   </section>
 
-  <!-- ================== JAVASCRIPT ================== -->
   <script>
-
-    // Obtiene el interruptor por su id
     const toggle = document.getElementById("theme-toggle");
-
-    // Obtiene el texto que indica el modo actual
     const modeLabel = document.getElementById("mode-label");
-
-    // Obtiene el botón para resetear la preferencia
+    const modeDescription = document.getElementById("mode-description");
     const resetBtn = document.getElementById("reset-pref");
+    const soundToggleBtn = document.getElementById("sound-toggle");
+    const soundIcon = document.getElementById("sound-icon");
+    const soundText = document.getElementById("sound-text");
+    const starsContainer = document.getElementById("stars");
 
-    // Función que aplica el tema según el valor recibido
-    function applyTheme(theme) {
+    // MEJORA: Sonidos ambientales
+    let daySound = null;
+    let nightSound = null;
+    let soundsEnabled = true;
 
-      // Si el tema es claro
+    function initSounds() {
+      // Sonido de día: pájaros y naturaleza (frecuencias alegres)
+      daySound = createDaySound();
+      
+      // Sonido de noche: ambiente tranquilo (frecuencias bajas)
+      nightSound = createNightSound();
+    }
+
+    function createDaySound() {
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const gainNode = audioContext.createGain();
+      gainNode.connect(audioContext.destination);
+      gainNode.gain.value = 0;
+
+      return { context: audioContext, gain: gainNode, playing: false };
+    }
+
+    function createNightSound() {
+      const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+      const gainNode = audioContext.createGain();
+      gainNode.connect(audioContext.destination);
+      gainNode.gain.value = 0;
+
+      return { context: audioContext, gain: gainNode, playing: false };
+    }
+
+    function playDayAmbience() {
+      if (!soundsEnabled || !daySound) return;
+      
+      if (nightSound && nightSound.playing) {
+        stopNightAmbience();
+      }
+
+      if (daySound.playing) return;
+      
+      const ctx = daySound.context;
+      const gain = daySound.gain;
+
+      // Pájaros (tono agudo aleatorio)
+      function createBird() {
+        const osc = ctx.createOscillator();
+        const birdGain = ctx.createGain();
+        
+        osc.connect(birdGain);
+        birdGain.connect(gain);
+        
+        osc.frequency.value = 800 + Math.random() * 400;
+        osc.type = 'sine';
+        
+        birdGain.gain.value = 0;
+        birdGain.gain.linearRampToValueAtTime(0.03, ctx.currentTime + 0.1);
+        birdGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.3);
+        
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.3);
+        
+        setTimeout(() => {
+          if (daySound.playing) createBird();
+        }, Math.random() * 3000 + 1000);
+      }
+
+      // Ambiente base (viento suave)
+      const baseOsc = ctx.createOscillator();
+      const baseGain = ctx.createGain();
+      baseOsc.connect(baseGain);
+      baseGain.connect(gain);
+      baseOsc.frequency.value = 200;
+      baseOsc.type = 'sine';
+      baseGain.gain.value = 0.015;
+      baseOsc.start();
+      
+      daySound.baseOsc = baseOsc;
+      daySound.playing = true;
+
+      // Fade in
+      gain.gain.linearRampToValueAtTime(0.4, ctx.currentTime + 1);
+
+      // Iniciar pájaros
+      for (let i = 0; i < 3; i++) {
+        setTimeout(() => createBird(), Math.random() * 2000);
+      }
+    }
+
+    function stopDayAmbience() {
+      if (!daySound || !daySound.playing) return;
+      
+      const gain = daySound.gain;
+      const ctx = daySound.context;
+      
+      // Fade out
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
+      
+      setTimeout(() => {
+        if (daySound.baseOsc) {
+          daySound.baseOsc.stop();
+          daySound.baseOsc = null;
+        }
+        daySound.playing = false;
+      }, 1000);
+    }
+
+    function playNightAmbience() {
+      if (!soundsEnabled || !nightSound) return;
+      
+      if (daySound && daySound.playing) {
+        stopDayAmbience();
+      }
+
+      if (nightSound.playing) return;
+      
+      const ctx = nightSound.context;
+      const gain = nightSound.gain;
+
+      // Grillos (tonos medios con modulación)
+      function createCricket() {
+        const osc = ctx.createOscillator();
+        const cricketGain = ctx.createGain();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+        osc.connect(cricketGain);
+        cricketGain.connect(gain);
+        
+        lfo.frequency.value = 20;
+        lfoGain.gain.value = 30;
+        
+        osc.frequency.value = 3000 + Math.random() * 500;
+        osc.type = 'sine';
+        
+        cricketGain.gain.value = 0;
+        cricketGain.gain.linearRampToValueAtTime(0.02, ctx.currentTime + 0.05);
+        cricketGain.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.4);
+        
+        lfo.start(ctx.currentTime);
+        osc.start(ctx.currentTime);
+        osc.stop(ctx.currentTime + 0.4);
+        lfo.stop(ctx.currentTime + 0.4);
+        
+        setTimeout(() => {
+          if (nightSound.playing) createCricket();
+        }, Math.random() * 2000 + 800);
+      }
+
+      // Ambiente nocturno (grave profundo)
+      const baseOsc = ctx.createOscillator();
+      const baseGain = ctx.createGain();
+      baseOsc.connect(baseGain);
+      baseGain.connect(gain);
+      baseOsc.frequency.value = 80;
+      baseOsc.type = 'sine';
+      baseGain.gain.value = 0.02;
+      baseOsc.start();
+      
+      nightSound.baseOsc = baseOsc;
+      nightSound.playing = true;
+
+      // Fade in
+      gain.gain.linearRampToValueAtTime(0.3, ctx.currentTime + 1);
+
+      // Iniciar grillos
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => createCricket(), Math.random() * 1500);
+      }
+    }
+
+    function stopNightAmbience() {
+      if (!nightSound || !nightSound.playing) return;
+      
+      const gain = nightSound.gain;
+      const ctx = nightSound.context;
+      
+      // Fade out
+      gain.gain.linearRampToValueAtTime(0, ctx.currentTime + 1);
+      
+      setTimeout(() => {
+        if (nightSound.baseOsc) {
+          nightSound.baseOsc.stop();
+          nightSound.baseOsc = null;
+        }
+        nightSound.playing = false;
+      }, 1000);
+    }
+
+    // MEJORA: Generar estrellas aleatorias
+    function createStars() {
+      const starCount = 100;
+      starsContainer.innerHTML = '';
+      
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        
+        // Posición aleatoria
+        star.style.left = Math.random() * 100 + '%';
+        star.style.top = Math.random() * 100 + '%';
+        
+        // Tamaño aleatorio (1-3px)
+        const size = Math.random() * 2 + 1;
+        star.style.width = size + 'px';
+        star.style.height = size + 'px';
+        
+        // Delay aleatorio para el parpadeo
+        star.style.animationDelay = Math.random() * 3 + 's';
+        
+        // Duración aleatoria
+        star.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        
+        starsContainer.appendChild(star);
+      }
+    }
+
+    function applyTheme(theme, playSound = false) {
       if (theme === "light") {
-
-        // Agrega la clase "light" al body
         document.body.classList.add("light");
-
-        // Cambia el texto del indicador
         modeLabel.textContent = "Modo claro";
-
+        modeDescription.textContent = "Perfecto para trabajar de día";
+        toggle.setAttribute("aria-checked", "true");
+        
+        if (playSound) {
+          playDayAmbience();
+        }
       } else {
-        // Si el tema es oscuro
-
-        // Quita la clase "light" del body
         document.body.classList.remove("light");
-
-        // Cambia el texto del indicador
         modeLabel.textContent = "Modo oscuro";
+        modeDescription.textContent = "Ideal para ambientes con poca luz";
+        toggle.setAttribute("aria-checked", "false");
+        
+        if (playSound) {
+          playNightAmbience();
+        }
       }
     }
 
-    // Función que carga el tema guardado al iniciar la página
     function loadTheme() {
-
-      // Obtiene el valor guardado en localStorage
       const stored = localStorage.getItem("theme");
-
-      // Si existe un tema válido guardado
-      if (stored === "light" || stored === "dark") {
-
-        // Aplica el tema guardado
-        applyTheme(stored);
-
+      
+      // MEJORA: Detecta preferencia del sistema si no hay guardada
+      if (!stored) {
+        const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        applyTheme(prefersDark ? "dark" : "light");
       } else {
-        // Si no hay nada guardado, usa oscuro por defecto
-        applyTheme("dark");
+        applyTheme(stored);
       }
     }
 
-    // Evento click del interruptor
-    toggle.addEventListener("click", () => {
-
-      // Verifica si el body tiene la clase "light"
+    function toggleTheme() {
       const isLight = document.body.classList.contains("light");
-
-      // Si está en claro, cambia a oscuro; si no, a claro
       const newTheme = isLight ? "dark" : "light";
-
-      // Aplica el nuevo tema
-      applyTheme(newTheme);
-
-      // Guarda la preferencia en localStorage
+      applyTheme(newTheme, true); // Play sound cuando el usuario cambia
       localStorage.setItem("theme", newTheme);
+    }
+
+    // Click en el interruptor
+    toggle.addEventListener("click", toggleTheme);
+
+    // MEJORA: Soporte de teclado
+    toggle.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleTheme();
+      }
     });
 
-    // Evento click del botón "Olvidar preferencia"
+    // MEJORA: Feedback visual al resetear
     resetBtn.addEventListener("click", () => {
-
-      // Elimina el tema guardado
       localStorage.removeItem("theme");
-
-      // Vuelve al modo oscuro
       applyTheme("dark");
+      
+      // Feedback temporal
+      resetBtn.textContent = "✓ Listo";
+      setTimeout(() => {
+        resetBtn.textContent = "🔄 Restablecer";
+      }, 2000);
     });
 
-    // Llama a la función para cargar el tema al iniciar la página
+    // MEJORA: Control de sonido
+    soundToggleBtn.addEventListener("click", () => {
+      soundsEnabled = !soundsEnabled;
+      
+      if (soundsEnabled) {
+        soundIcon.textContent = "🔊";
+        soundText.textContent = "Sonido activado";
+        
+        // Reproducir el sonido del tema actual
+        const isLight = document.body.classList.contains("light");
+        if (isLight) {
+          playDayAmbience();
+        } else {
+          playNightAmbience();
+        }
+      } else {
+        soundIcon.textContent = "🔇";
+        soundText.textContent = "Sonido desactivado";
+        stopDayAmbience();
+        stopNightAmbience();
+      }
+    });
+
     loadTheme();
+    createStars(); // Generar estrellas al cargar
+    initSounds(); // Inicializar sonidos
   </script>
 </body>
 </html>
